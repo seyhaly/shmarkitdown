@@ -8,8 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const copyBtn = document.getElementById('copyBtn');
     const resetBtn = document.getElementById('resetBtn');
 
-    // Deployed backend URL on Render
-    const API_URL = 'https://shmarkitdown.onrender.com/upload';
+    // Automatically detect if running locally (file:// or localhost) or online on GitHub Pages
+    const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const API_URL = isLocal ? 'http://127.0.0.1:8000/upload' : 'https://shmarkitdown.onrender.com/upload';
 
     // Prevent default drag behaviors
     ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
