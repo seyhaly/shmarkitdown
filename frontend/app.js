@@ -8,8 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const copyBtn = document.getElementById('copyBtn');
     const resetBtn = document.getElementById('resetBtn');
 
-    // Replace this with your deployed backend URL in production
-    const API_URL = 'http://127.0.0.1:8000/upload';
+    // Deployed backend URL on Render
+    const API_URL = 'https://shmarkitdown.onrender.com/upload';
 
     // Prevent default drag behaviors
     ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
