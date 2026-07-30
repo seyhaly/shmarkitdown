@@ -1,0 +1,10 @@
+# Virtual Environment
+backend/venv/
+venv/
+__pycache__/
+*.pyc
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
