@@ -1,9 +1,18 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from markitdown import MarkItDown
 import os
 import tempfile
 import traceback
+import markitdown
+
+# Fix compatibility bug between markitdown 0.0.1a2 and newer markdownify versions
+if hasattr(markitdown._markitdown, "_CustomMarkdownify"):
+    _orig_convert_img = markitdown._markitdown._CustomMarkdownify.convert_img
+    def _fixed_convert_img(self, el, text, convert_as_inline=False, **kwargs):
+        return _orig_convert_img(self, el, text, convert_as_inline=convert_as_inline)
+    markitdown._markitdown._CustomMarkdownify.convert_img = _fixed_convert_img
+
+from markitdown import MarkItDown
 
 app = FastAPI(title="Markitdown API")
 
