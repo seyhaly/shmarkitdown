@@ -2,3 +2,12 @@ fastapi==0.109.2
 uvicorn==0.27.1
 python-multipart==0.0.9
 markitdown==0.0.1a2
+pdfminer.six
+pdfplumber
+python-pptx
+openpyxl
+mammoth
+lxml
+pandas
+beautifulsoup4
+markdownify

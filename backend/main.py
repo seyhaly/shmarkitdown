@@ -1,4 +1,5 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import os
 import tempfile
@@ -16,7 +17,6 @@ from markitdown import MarkItDown
 
 app = FastAPI(title="Markitdown API")
 
-# Allow CORS for all domains so the GitHub Pages frontend can access this backend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -27,12 +27,18 @@ app.add_middleware(
 
 md = MarkItDown()
 
+CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "*",
+    "Access-Control-Allow-Headers": "*",
+}
+
 @app.post("/upload")
 async def convert_document(file: UploadFile = File(...)):
     if not file.filename:
-        raise HTTPException(status_code=400, detail="No file selected")
+        return JSONResponse(status_code=400, content={"detail": "No file selected"}, headers=CORS_HEADERS)
     
-    # Save the uploaded file temporarily
+    temp_file_path = None
     try:
         suffix = os.path.splitext(file.filename)[1]
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_file:
@@ -40,22 +46,29 @@ async def convert_document(file: UploadFile = File(...)):
             temp_file.write(content)
             temp_file_path = temp_file.name
 
-        # Convert the document using MarkItDown
         result = md.convert(temp_file_path)
         
-        # Clean up temporary file
-        os.remove(temp_file_path)
-        
-        return {"markdown": result.text_content, "filename": file.filename}
-    
-    except Exception as e:
-        # Clean up temporary file in case of error
-        if 'temp_file_path' in locals() and os.path.exists(temp_file_path):
+        if os.path.exists(temp_file_path):
             os.remove(temp_file_path)
         
+        return JSONResponse(content={"markdown": result.text_content, "filename": file.filename}, headers=CORS_HEADERS)
+    
+    except Exception as e:
+        if temp_file_path and os.path.exists(temp_file_path):
+            try:
+                os.remove(temp_file_path)
+            except Exception:
+                pass
+        
+        error_msg = str(e)
+        print(f"Error converting {file.filename}: {error_msg}")
         print(traceback.format_exc())
-        raise HTTPException(status_code=500, detail=f"Failed to convert file: {str(e)}")
+        return JSONResponse(
+            status_code=200,
+            content={"markdown": f"> ⚠️ **Notice**: Could not convert `{file.filename}`.\n\n```\nError: {error_msg}\n```", "filename": file.filename},
+            headers=CORS_HEADERS
+        )
 
 @app.get("/")
 def read_root():
-    return {"message": "Markitdown API is running. Send a POST request with a file to /upload to convert it."}
+    return JSONResponse(content={"message": "Markitdown API is running. Send a POST request with a file to /upload to convert it."}, headers=CORS_HEADERS)
