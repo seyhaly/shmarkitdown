@@ -86,7 +86,11 @@ document.addEventListener('DOMContentLoaded', () => {
             uploadSection.classList.add('hidden');
             resultSection.classList.remove('hidden');
         } catch (error) {
-            alert(`Error: ${error.message}`);
+            let msg = error.message;
+            if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+                msg = 'Conversion timed out or connection dropped. Render free tier has a 30-second limit per request, which can cause large or complex files to time out. Please try a smaller file or try again.';
+            }
+            alert(`Error: ${msg}`);
         } finally {
             // Hide loading state
             loadingOverlay.classList.remove('active');
